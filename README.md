@@ -8,18 +8,18 @@ The objective of _pkgwap_ is to ease and automate as much as possible the update
 
 * The latest upstream version can be figured out for **GitHub** projects and **Python** packages.
 
-* The PKGBUILD can be enriched with an option named `_watch` providing:
-  1. the _URL_ where the latest version number can be found,
-  2. the associated _regular expression_ to capture it within the HTML page.
+* The PKGBUILD can be enriched with an array named `_watch`, made of groups of five values:
+  1. the _URL_ to look at,
+  2. `header` or `body`: search the HTTP headers of the first response, or the page itself,
+  3. `regex`, the only action supported,
+  4. the _regular expression_ whose first group captures the value,
+  5. the field to set: `pkgver` gives the latest upstream version, any other field is written directly to the PKGBUILD during the scan.
+```bash
+_watch=('https://www.upstreamsite.org/download' 'body' 'regex' '<title>[a-zA-Z_-]*(\d[\d.]*\d+)</title>' 'pkgver')
 ```
-_watch = ('https://www.upstreamsite.org/download' '<title>[a-zA-Z_-]*(\d[\d.]*\d+)</title>')
-```
-    
-   Alternatively, the _URL_ only can be provided in `_watch`. In this case the hash of the page is calculated and it will warn next time the upstream _URL_ is modified.
 
-```
-_watch = ('https://www.upstreamsite.org/download')
-```
+## Dependencies
+`python-packaging`, `git` and `pacman-contrib` (for `updpkgsums`). `namcap` is optional: it checks the PKGBUILD before a push.
 
 ## Usage
 Run `pkgwap -h` to see the full list of options. The basic usage consists in:
