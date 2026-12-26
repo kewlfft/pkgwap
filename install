@@ -1,0 +1,7 @@
+#!/bin/sh
+# Copies pkgwap to ~/bin.
+set -e
+cd "$(dirname "$0")"
+python3 -c 'import ast, sys; ast.parse(sys.stdin.read())' < pkgwap  # never install a broken script
+install -m 755 pkgwap ~/bin/pkgwap
+~/bin/pkgwap --version
