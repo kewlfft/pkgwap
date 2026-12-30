@@ -61,10 +61,11 @@ from pathlib import Path
 
 from packaging import version
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 HTTP_TIMEOUT = 30  # seconds, per HTTP request
 GIT_TIMEOUT = 20  # seconds, per git command
 HTTP_WORKERS = 32
+TOKEN_FILE = Path.home() / '.config/pkgwap/github-token'
 GIT_WORKERS = 10  # each fetch is an SSH login on the AUR: keep it modest
 
 RE_SYMBOL = re.compile(r'\$(?:\{(\w+)\}|(\w+))')
@@ -121,9 +122,19 @@ def fetch_headers(url):
         return '\n'.join(f'{k}: {v}' for k, v in r.headers.items())
 
 
+@cache
+def github_token():
+    if token := os.environ.get('GITHUB_TOKEN'):
+        return token
+    try:
+        return TOKEN_FILE.read_text().strip()
+    except OSError:
+        return ''
+
+
 @cache  # version and commit lookups ask for the same releases/latest
 def github_api(repo, req):
-    token = os.environ.get('GITHUB_TOKEN')
+    token = github_token()
     return fetch_json(f'https://api.github.com/repos/{repo}/{req}', {'Authorization': f'token {token}'} if token else {})
 
 

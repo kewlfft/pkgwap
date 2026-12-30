@@ -28,4 +28,4 @@ $ pkgwap directory_name
 ```
 where _pkgwap_ checks into `directory_name` and analyses the `PKGBUILD` files found, the sub-directories are also recursively scanned.
 
-An environment variable `GITHUB_TOKEN` can be set to a GitHub OAuth token in order to raise the request limit for the GitHub API.
+A GitHub OAuth token raises the request limit for the GitHub API. It is read from the environment variable `GITHUB_TOKEN`, or else from the file `~/.config/pkgwap/github-token` (make it readable by you only: `chmod 600`).
