@@ -61,7 +61,7 @@ from pathlib import Path
 
 from packaging import version
 
-__version__ = "0.3.3"
+__version__ = "0.3.4"
 HTTP_TIMEOUT = 30  # seconds, per HTTP request
 GIT_TIMEOUT = 20  # seconds, per git command
 HTTP_WORKERS = 32
@@ -72,6 +72,7 @@ RE_SYMBOL = re.compile(r'\$(?:\{(\w+)\}|(\w+))')
 RE_CANONICAL = re.compile(r'([1-9]\d*!)?(0|[1-9]\d*)(\.(0|[1-9]\d*))*((a|b|rc)(0|[1-9]\d*))?(\.post(0|[1-9]\d*))?(\.dev(0|[1-9]\d*))?')
 RE_GITHUB = re.compile(r'github\.com/([^/#]+)/([^/#]+)|([^/#]+)\.github\.io/([^/#]+)')
 RE_TAG = re.compile(r'[a-zA-Z_-]*(\d[\d.]*\d+)')
+RE_COMMIT = re.compile(r'r\d+\.[0-9a-f]{7}')  # github_version() fallback
 RE_ATOM = re.compile(r'<title>[a-zA-Z_-]*(\d[\d.]*\d+).*</title>')
 
 BROWSER = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36'}
@@ -335,7 +336,8 @@ class Package:
         if self.same != '=':
             self.status |= DIFF
         if not self.is_git:  # -git packages rely on the .SRCINFO diff only
-            if is_newer(self.upstream, self.ver):
+            # a bare commit (repo without releases) is display only: it can't be compared to a version
+            if not RE_COMMIT.fullmatch(self.upstream or '') and is_newer(self.upstream, self.ver):
                 self.status |= UPSTREAM
             if self.is_newer_than_aur():
                 self.status |= LOCAL
