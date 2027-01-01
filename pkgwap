@@ -61,7 +61,7 @@ from pathlib import Path
 
 from packaging import version
 
-__version__ = "0.3.4"
+__version__ = "0.3.5"
 HTTP_TIMEOUT = 30  # seconds, per HTTP request
 GIT_TIMEOUT = 20  # seconds, per git command
 HTTP_WORKERS = 32
@@ -388,7 +388,7 @@ class Package:
         return p.returncode == 0
 
     def push(self, force):
-        if self.git('status', '--porcelain'):
+        if self.git('status', '--porcelain', '--untracked-files=no'):  # commit --all leaves untracked files out
             print(f"Committing detected changes for {self.name}...")
             msg = f"{self.name}: {'update' if self.rel == 1 else 'bump pkgrel'} to {self.verrel}"
             if self.git('commit', '--all', f'--message={msg}', report=True) is None:
